@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Thailand VAT 7% &amp; Withholding Tax (WHT) invoice calculator — compute 7% VAT and 1%/2%/3%/5% WHT net payable offline in THB.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TH VAT 7% &amp; WHT Invoice">
+  <meta property="og:description" content="Thailand VAT 7% &amp; Withholding Tax (WHT) invoice calculator — 3% services, 5% rent, 2% ads, 1% transport net payable offline.">
+  <title>TH VAT 7% &amp; WHT Invoice</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">TH VAT 7% &amp; WHT</strong>
+          <span class="region-badge" data-text="regionBadge">TH Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Net payable (bank transfer)</span>
+        <span id="taxStatusPill" class="status-pill" data-vat="on">7% VAT · 3% WHT</span>
+      </div>
+      <div class="hero-metric">
+        <output id="netPayableValue" dir="ltr">฿10,400.00</output>
+      </div>
+      <div class="hero-strip" dir="ltr">
+        <div class="strip-cell">
+          <span data-text="heroBaseLabel">Base</span>
+          <strong id="heroBase" class="num">฿10,000.00</strong>
+        </div>
+        <div class="strip-cell">
+          <span data-text="heroVatLabel">+ VAT</span>
+          <strong id="heroVat" class="num teal-text">+฿700.00</strong>
+        </div>
+        <div class="strip-cell">
+          <span data-text="heroWhtLabel">− WHT</span>
+          <strong id="heroWht" class="num warn-text">−฿300.00</strong>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <span class="muted" data-text="invoiceTotalLabel">Invoice total (Base + VAT)</span>
+        <strong id="heroInvoiceTotal" class="num" dir="ltr">฿10,700.00</strong>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="inputModeLabel">Calculation mode</span>
+        <div class="mode-grid" role="group">
+          <button type="button" class="seg-btn" data-mode="excl">
+            <strong data-text="modeExcl">Excl. VAT</strong>
+            <small data-text="modeExclSub">From pre-VAT fee</small>
+          </button>
+          <button type="button" class="seg-btn" data-mode="incl">
+            <strong data-text="modeIncl">Incl. VAT</strong>
+            <small data-text="modeInclSub">From total invoice</small>
+          </button>
+          <button type="button" class="seg-btn" data-mode="net">
+            <strong data-text="modeNet">Target Net</strong>
+            <small data-text="modeNetSub">Desired bank cash</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label id="amountLabel" for="amount" class="label" data-text="amountLabelExcl">Service fee excl. VAT (THB)</label>
+        <div class="stepper">
+          <button id="amountDown" type="button" aria-label="-1000">−1k</button>
+          <div class="input-wrap" dir="ltr">
+            <span class="currency-prefix" aria-hidden="true">฿</span>
+            <input id="amount" type="number" inputmode="decimal" min="0" max="100000000" step="100" value="10000">
+          </div>
+          <button id="amountUp" type="button" aria-label="+1000">+1k</button>
+        </div>
+        <div class="preset-row" role="group" aria-label="Quick amounts" dir="ltr">
+          <button type="button" class="pill-sm" data-preset="5000">฿5,000</button>
+          <button type="button" class="pill-sm" data-preset="10000">฿10,000</button>
+          <button type="button" class="pill-sm" data-preset="25000">฿25,000</button>
+          <button type="button" class="pill-sm" data-preset="50000">฿50,000</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="vatStatusLabel">VAT registration</span>
+        <div class="vat-row" role="group">
+          <button type="button" class="mode-btn" data-vat="1" data-text="vatYes">VAT 7% Registered</button>
+          <button type="button" class="mode-btn" data-vat="0" data-text="vatNo">Non-VAT (0%)</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="whtLabel">Withholding Tax (WHT) category</span>
+        <div class="wht-grid" role="group">
+          <button type="button" class="seg-btn" data-wht="services">
+            <strong dir="ltr">3%</strong>
+            <span class="wht-name" data-text="whtServices">Services</span>
+            <small data-text="whtServicesSub">Freelance / Consulting</small>
+          </button>
+          <button type="button" class="seg-btn" data-wht="rent">
+            <strong dir="ltr">5%</strong>
+            <span class="wht-name" data-text="whtRent">Rent</span>
+            <small data-text="whtRentSub">Property / Equipment</small>
+          </button>
+          <button type="button" class="seg-btn" data-wht="ads">
+            <strong dir="ltr">2%</strong>
+            <span class="wht-name" data-text="whtAds">Advertising</span>
+            <small data-text="whtAdsSub">Media / PR</small>
+          </button>
+          <button type="button" class="seg-btn" data-wht="transport">
+            <strong dir="ltr">1%</strong>
+            <span class="wht-name" data-text="whtTransport">Transport</span>
+            <small data-text="whtTransportSub">Freight / Delivery</small>
+          </button>
+          <button type="button" class="seg-btn" data-wht="none">
+            <strong dir="ltr">0%</strong>
+            <span class="wht-name" data-text="whtNone">No WHT</span>
+            <small data-text="whtNoneSub">Goods / &lt;฿1,000</small>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="flowTitle">Invoice breakdown (WHT applies to Base only)</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="legendNet">Net cash</span></span>
+          <span class="leg-item"><i class="swatch swatch-wht"></i><span data-text="legendWht">WHT (50 Tawi)</span></span>
+          <span class="leg-item"><i class="swatch swatch-vat"></i><span data-text="legendVat">VAT (RD)</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="flowSvg" viewBox="0 0 640 76" role="img" aria-label="Invoice proportion breakdown"></svg>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdBase">Service base (excl. VAT)</span>
+          <strong id="bdBase" class="num" dir="ltr">฿10,000.00</strong>
+        </div>
+        <div class="bd-cell">
+          <span id="bdVatLabel">VAT (7%)</span>
+          <strong id="bdVat" class="num teal-text" dir="ltr">฿700.00</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdInvoice">Invoice total (incl. VAT)</span>
+          <strong id="bdInvoice" class="num" dir="ltr">฿10,700.00</strong>
+        </div>
+        <div class="bd-cell">
+          <span id="bdWhtLabel">WHT deducted (3%)</span>
+          <strong id="bdWht" class="num warn-text" dir="ltr">−฿300.00</strong>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy invoice breakdown</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="roundingHeading">Decimal Rounding</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-rounding="satang" data-text="roundingSatang">2 decimals (Satang 0.01)</button>
+        <button type="button" class="rule-btn" data-rounding="int" data-text="roundingInt">Nearest Baht (Whole ฿1)</button>
+      </div>
+      <p data-text="roundingNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="thRulesHeading">Thailand VAT &amp; WHT Rules (2025–2026)</h3>
+      <p data-text="thRulesBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="th-vat-wht.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=th-vat-wht&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>

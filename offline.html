@@ -1,0 +1,1642 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Thailand VAT 7% &amp; Withholding Tax (WHT) invoice calculator — compute 7% VAT and 1%/2%/3%/5% WHT net payable offline in THB.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TH VAT 7% &amp; WHT Invoice">
+  <meta property="og:description" content="Thailand VAT 7% &amp; Withholding Tax (WHT) invoice calculator — 3% services, 5% rent, 2% ads, 1% transport net payable offline.">
+  <title>TH VAT 7% &amp; WHT Invoice</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --teal: #355c63;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "Noto Sans Thai", "Sarabun", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.status-pill[data-vat="off"] { background: var(--soft); color: var(--muted) }
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#netPayableValue {
+  font-size: clamp(2.1rem, 7vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.hero-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.strip-cell {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.strip-cell span {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.strip-cell strong {
+  font-size: 0.94rem;
+  overflow-wrap: anywhere;
+}
+
+.hero-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.92rem;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.84rem }
+.teal-text { color: var(--teal) }
+.warn-text { color: var(--warn) }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.wht-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 6px;
+  min-height: 52px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.seg-btn strong {
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.seg-btn .wht-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.seg-btn small {
+  font-size: 0.7rem;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.seg-btn[aria-pressed="true"] small {
+  color: #e6eee9;
+}
+
+.vat-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-btn {
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  min-height: 46px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+}
+
+.mode-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 52px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.currency-prefix {
+  position: absolute;
+  left: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.input-wrap input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  padding-left: 28px;
+  padding-right: 12px;
+  text-align: right;
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+.preset-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pill-sm {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.pill-sm[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+.swatch-net { background: var(--accent) }
+.swatch-wht { background: var(--warn) }
+.swatch-vat { background: var(--teal) }
+
+.svg-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 4px 6px;
+}
+
+#flowSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bd-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bd-cell span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.bd-cell strong {
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .mode-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .wht-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .wht-grid .seg-btn:last-child { grid-column: span 2 }
+  .preset-row { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .breakdown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+#share {
+  display: block;
+  width: 100%;
+  margin-top: .75rem;
+  margin-bottom: .5rem;
+  background: var(--soft);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rule-list {
+  display: grid;
+  gap: 6px;
+  margin-block: 8px;
+}
+
+.rule-btn {
+  text-align: start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.rule-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">TH VAT 7% &amp; WHT</strong>
+          <span class="region-badge" data-text="regionBadge">TH Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Net payable (bank transfer)</span>
+        <span id="taxStatusPill" class="status-pill" data-vat="on">7% VAT · 3% WHT</span>
+      </div>
+      <div class="hero-metric">
+        <output id="netPayableValue" dir="ltr">฿10,400.00</output>
+      </div>
+      <div class="hero-strip" dir="ltr">
+        <div class="strip-cell">
+          <span data-text="heroBaseLabel">Base</span>
+          <strong id="heroBase" class="num">฿10,000.00</strong>
+        </div>
+        <div class="strip-cell">
+          <span data-text="heroVatLabel">+ VAT</span>
+          <strong id="heroVat" class="num teal-text">+฿700.00</strong>
+        </div>
+        <div class="strip-cell">
+          <span data-text="heroWhtLabel">− WHT</span>
+          <strong id="heroWht" class="num warn-text">−฿300.00</strong>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <span class="muted" data-text="invoiceTotalLabel">Invoice total (Base + VAT)</span>
+        <strong id="heroInvoiceTotal" class="num" dir="ltr">฿10,700.00</strong>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="inputModeLabel">Calculation mode</span>
+        <div class="mode-grid" role="group">
+          <button type="button" class="seg-btn" data-mode="excl">
+            <strong data-text="modeExcl">Excl. VAT</strong>
+            <small data-text="modeExclSub">From pre-VAT fee</small>
+          </button>
+          <button type="button" class="seg-btn" data-mode="incl">
+            <strong data-text="modeIncl">Incl. VAT</strong>
+            <small data-text="modeInclSub">From total invoice</small>
+          </button>
+          <button type="button" class="seg-btn" data-mode="net">
+            <strong data-text="modeNet">Target Net</strong>
+            <small data-text="modeNetSub">Desired bank cash</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label id="amountLabel" for="amount" class="label" data-text="amountLabelExcl">Service fee excl. VAT (THB)</label>
+        <div class="stepper">
+          <button id="amountDown" type="button" aria-label="-1000">−1k</button>
+          <div class="input-wrap" dir="ltr">
+            <span class="currency-prefix" aria-hidden="true">฿</span>
+            <input id="amount" type="number" inputmode="decimal" min="0" max="100000000" step="100" value="10000">
+          </div>
+          <button id="amountUp" type="button" aria-label="+1000">+1k</button>
+        </div>
+        <div class="preset-row" role="group" aria-label="Quick amounts" dir="ltr">
+          <button type="button" class="pill-sm" data-preset="5000">฿5,000</button>
+          <button type="button" class="pill-sm" data-preset="10000">฿10,000</button>
+          <button type="button" class="pill-sm" data-preset="25000">฿25,000</button>
+          <button type="button" class="pill-sm" data-preset="50000">฿50,000</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="vatStatusLabel">VAT registration</span>
+        <div class="vat-row" role="group">
+          <button type="button" class="mode-btn" data-vat="1" data-text="vatYes">VAT 7% Registered</button>
+          <button type="button" class="mode-btn" data-vat="0" data-text="vatNo">Non-VAT (0%)</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="whtLabel">Withholding Tax (WHT) category</span>
+        <div class="wht-grid" role="group">
+          <button type="button" class="seg-btn" data-wht="services">
+            <strong dir="ltr">3%</strong>
+            <span class="wht-name" data-text="whtServices">Services</span>
+            <small data-text="whtServicesSub">Freelance / Consulting</small>
+          </button>
+          <button type="button" class="seg-btn" data-wht="rent">
+            <strong dir="ltr">5%</strong>
+            <span class="wht-name" data-text="whtRent">Rent</span>
+            <small data-text="whtRentSub">Property / Equipment</small>
+          </button>
+          <button type="button" class="seg-btn" data-wht="ads">
+            <strong dir="ltr">2%</strong>
+            <span class="wht-name" data-text="whtAds">Advertising</span>
+            <small data-text="whtAdsSub">Media / PR</small>
+          </button>
+          <button type="button" class="seg-btn" data-wht="transport">
+            <strong dir="ltr">1%</strong>
+            <span class="wht-name" data-text="whtTransport">Transport</span>
+            <small data-text="whtTransportSub">Freight / Delivery</small>
+          </button>
+          <button type="button" class="seg-btn" data-wht="none">
+            <strong dir="ltr">0%</strong>
+            <span class="wht-name" data-text="whtNone">No WHT</span>
+            <small data-text="whtNoneSub">Goods / &lt;฿1,000</small>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="flowTitle">Invoice breakdown (WHT applies to Base only)</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="legendNet">Net cash</span></span>
+          <span class="leg-item"><i class="swatch swatch-wht"></i><span data-text="legendWht">WHT (50 Tawi)</span></span>
+          <span class="leg-item"><i class="swatch swatch-vat"></i><span data-text="legendVat">VAT (RD)</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="flowSvg" viewBox="0 0 640 76" role="img" aria-label="Invoice proportion breakdown"></svg>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdBase">Service base (excl. VAT)</span>
+          <strong id="bdBase" class="num" dir="ltr">฿10,000.00</strong>
+        </div>
+        <div class="bd-cell">
+          <span id="bdVatLabel">VAT (7%)</span>
+          <strong id="bdVat" class="num teal-text" dir="ltr">฿700.00</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdInvoice">Invoice total (incl. VAT)</span>
+          <strong id="bdInvoice" class="num" dir="ltr">฿10,700.00</strong>
+        </div>
+        <div class="bd-cell">
+          <span id="bdWhtLabel">WHT deducted (3%)</span>
+          <strong id="bdWht" class="num warn-text" dir="ltr">−฿300.00</strong>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy invoice breakdown</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="roundingHeading">Decimal Rounding</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-rounding="satang" data-text="roundingSatang">2 decimals (Satang 0.01)</button>
+        <button type="button" class="rule-btn" data-rounding="int" data-text="roundingInt">Nearest Baht (Whole ฿1)</button>
+      </div>
+      <p data-text="roundingNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="thRulesHeading">Thailand VAT &amp; WHT Rules (2025–2026)</h3>
+      <p data-text="thRulesBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=th-vat-wht&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Thailand-specific app: UI supports Thai (th) + English (en).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "TH VAT 7% & WHT",
+    "regionBadge": "TH Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Rules",
+    "close": "Close",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "heroLabel": "Net payable (bank transfer)",
+    "invoiceTotalLabel": "Invoice total (Base + VAT)",
+    "heroBaseLabel": "Base",
+    "heroVatLabel": "+ VAT",
+    "heroWhtLabel": "− WHT",
+    "statusBadgeVatWht": "{vat}% VAT · {wht}% WHT",
+    "statusBadgeNoVat": "Non-VAT · {wht}% WHT",
+    "inputModeLabel": "Calculation mode",
+    "modeExcl": "Excl. VAT",
+    "modeExclSub": "From pre-VAT fee",
+    "modeIncl": "Incl. VAT",
+    "modeInclSub": "From total invoice",
+    "modeNet": "Target Net",
+    "modeNetSub": "Desired bank cash",
+    "amountLabelExcl": "Service fee excl. VAT (THB)",
+    "amountLabelIncl": "Invoice total incl. VAT (THB)",
+    "amountLabelNet": "Target net cash received (THB)",
+    "vatStatusLabel": "VAT registration",
+    "vatYes": "VAT 7% Registered",
+    "vatNo": "Non-VAT (0%)",
+    "whtLabel": "Withholding Tax (WHT) category",
+    "whtServices": "Services",
+    "whtServicesSub": "Freelance / Consulting",
+    "whtRent": "Rent",
+    "whtRentSub": "Property / Equipment",
+    "whtAds": "Advertising",
+    "whtAdsSub": "Media / PR",
+    "whtTransport": "Transport",
+    "whtTransportSub": "Freight / Delivery",
+    "whtNone": "No WHT",
+    "whtNoneSub": "Goods / <฿1,000",
+    "flowTitle": "Invoice breakdown (WHT applies to Base only)",
+    "legendNet": "Net cash",
+    "legendWht": "WHT (50 Tawi)",
+    "legendVat": "VAT (RD)",
+    "bdBase": "Service base (excl. VAT)",
+    "bdVat": "VAT ({rate}%)",
+    "bdInvoice": "Invoice total (incl. VAT)",
+    "bdWht": "WHT deducted ({rate}%)",
+    "copySummary": "Copy invoice breakdown",
+    "reset": "Reset",
+    "copied": "Invoice breakdown copied.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (Thailand 2025–2026 Revenue Dept. rates: 7% VAT, WHT on pre-VAT base). Not official tax, legal, or financial advice.",
+    "roundingHeading": "Decimal Rounding",
+    "roundingSatang": "2 decimals (Satang 0.01)",
+    "roundingInt": "Nearest Baht (Whole ฿1)",
+    "roundingNote": "Standard Thai e-Tax invoices use 2 decimals (satang). Choose whole Baht if your client rounds payment transfers.",
+    "thRulesHeading": "Thailand VAT & WHT Rules (2025–2026)",
+    "thRulesBody": "Under the Thai Revenue Code, Withholding Tax (1% transport, 2% advertising, 3% services, 5% rent) is always computed on the pre-VAT service base—never on the VAT-inclusive total. VAT remains 7% (6.3% + 0.7% local tax) through 2026; registration is mandatory above ฿1.8M/year. Juristic payers generally withhold WHT on payments ≥ ฿1,000 and issue a 50 Tawi certificate (P.N.D.3 / P.N.D.53).",
+    "regionHeading": "Applicable Region & Disclaimer",
+    "regionNotice": "Built strictly for Thailand (TH) invoicing and tax estimation. Calculations run 100% locally in your browser with zero uploads and serve as estimation reference only — verify official filings and 50 Tawi amounts with your accountant or the Thai Revenue Department.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "TH Invoice Summary ({vatLabel} · WHT {whtRate}% {whtCat})\nService base (excl. VAT): ฿{base}\n+ VAT ({vatRate}%): ฿{vat}\nInvoice total: ฿{invoice}\n− WHT ({whtRate}% of base): ฿{wht}\nNet payable (bank transfer): ฿{net}"
+  },
+  "th": {
+    "name": "ไทย",
+    "appTitle": "คำนวณ VAT 7% และหัก ณ ที่จ่าย",
+    "regionBadge": "เฉพาะไทย",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้และข้อกำหนด",
+    "close": "ปิด",
+    "share": "แชร์",
+    "shareCopied": "คัดลอกลิงก์แล้ว",
+    "shareFailed": "ไม่สามารถแชร์หรือคัดลอกลิงก์ได้",
+    "heroLabel": "ยอดจ่ายสุทธิ (โอนเข้าบัญชี)",
+    "invoiceTotalLabel": "ยอดรวมใบแจ้งหนี้ (รวม VAT)",
+    "heroBaseLabel": "ก่อน VAT",
+    "heroVatLabel": "+ VAT",
+    "heroWhtLabel": "− หัก ณ ที่จ่าย",
+    "statusBadgeVatWht": "VAT {vat}% · หัก {wht}%",
+    "statusBadgeNoVat": "ไม่จด VAT · หัก {wht}%",
+    "inputModeLabel": "โหมดการคำนวณ",
+    "modeExcl": "ก่อน VAT",
+    "modeExclSub": "กรอกราคาก่อน VAT",
+    "modeIncl": "รวม VAT",
+    "modeInclSub": "ถอดจากยอดรวมบิล",
+    "modeNet": "รับสุทธิ",
+    "modeNetSub": "ตั้งเป้ายอดเงินเข้าบัญชี",
+    "amountLabelExcl": "มูลค่าบริการก่อน VAT (บาท)",
+    "amountLabelIncl": "ยอดรวมใบแจ้งหนี้รวม VAT (บาท)",
+    "amountLabelNet": "ยอดเงินสุทธิที่ต้องการรับ (บาท)",
+    "vatStatusLabel": "สถานะภาษีมูลค่าเพิ่ม (VAT)",
+    "vatYes": "จด VAT 7%",
+    "vatNo": "ไม่จด VAT (0%)",
+    "whtLabel": "ประเภทหัก ณ ที่จ่าย (ภ.ง.ด.3 / 53)",
+    "whtServices": "ค่าบริการ",
+    "whtServicesSub": "ฟรีแลนซ์ / จ้างทำของ",
+    "whtRent": "ค่าเช่า",
+    "whtRentSub": "อสังหาฯ / อุปกรณ์",
+    "whtAds": "ค่าโฆษณา",
+    "whtAdsSub": "สื่อ / ประชาสัมพันธ์",
+    "whtTransport": "ค่าขนส่ง",
+    "whtTransportSub": "ขนส่งสินค้า / โลจิสติกส์",
+    "whtNone": "ไม่หัก",
+    "whtNoneSub": "ซื้อสินค้า / ต่ำกว่า ฿1,000",
+    "flowTitle": "สัดส่วนยอดเงิน (หัก ณ ที่จ่ายคิดจากฐานก่อน VAT เท่านั้น)",
+    "legendNet": "รับสุทธิ",
+    "legendWht": "หัก ณ ที่จ่าย (50 ทวิ)",
+    "legendVat": "VAT (นำส่ง)",
+    "bdBase": "มูลค่าก่อน VAT",
+    "bdVat": "VAT ({rate}%)",
+    "bdInvoice": "รวมใบแจ้งหนี้ (รวม VAT)",
+    "bdWht": "หัก ณ ที่จ่าย ({rate}%)",
+    "copySummary": "คัดลอกรายละเอียดบิล",
+    "reset": "รีเซ็ต",
+    "copied": "คัดลอกรายละเอียดใบแจ้งหนี้แล้ว",
+    "copyFallback": "คัดลอกไม่สำเร็จ กรุณาเลือกข้อความบนหน้าจอเพื่อคัดลอก",
+    "resetDone": "รีเซ็ตค่าเริ่มต้นแล้ว",
+    "undo": "เลิกทำ",
+    "disclaimerShort": "ใช้คำนวณประมาณการบนเครื่องเท่านั้น (อ้างอิงอัตราสรรพากรไทยปี 2568–2569: VAT 7%, หัก ณ ที่จ่ายจากฐานก่อน VAT) ไม่ใช่คำปรึกษาทางภาษีหรือกฎหมายอย่างเป็นทางการ",
+    "roundingHeading": "การปัดเศษทศนิยม",
+    "roundingSatang": "ทศนิยม 2 ตำแหน่ง (สตางค์)",
+    "roundingInt": "ปัดเป็นจำนวนเต็มบาท",
+    "roundingNote": "ใบกำกับภาษี e-Tax มาตรฐานใช้ทศนิยม 2 ตำแหน่ง (สตางค์) เลือกจำนวนเต็มบาทหากคู่ค้าต้องการยอดโอนถ้วน",
+    "thRulesHeading": "หลักเกณฑ์ VAT และหัก ณ ที่จ่ายของไทย (2568–2569)",
+    "thRulesBody": "ตามประมวลรัษฎากร ภาษีหัก ณ ที่จ่าย (ค่าขนส่ง 1%, ค่าโฆษณา 2%, ค่าบริการ/จ้างทำของ 3%, ค่าเช่า 5%) คำนวณจากมูลค่าก่อน VAT เสมอ ไม่ใช่ยอดรวม VAT ส่วน VAT คงอัตรา 7% (6.3% + ภาษีท้องถิ่น 0.7%) ต่อเนื่องถึงปี 2569 และต้องจดทะเบียนเมื่อรายได้เกิน 1.8 ล้านบาท/ปี นิติบุคคลผู้จ่ายเงินมักหัก ณ ที่จ่ายเมื่อยอดตั้งแต่ ฿1,000 ขึ้นไป และออกหนังสือรับรอง 50 ทวิ (ภ.ง.ด.3 / ภ.ง.ด.53)",
+    "regionHeading": "พื้นที่ใช้งานและข้อจำกัดความรับผิดชอบ",
+    "regionNotice": "ออกแบบมาสำหรับใบแจ้งหนี้และภาษีของประเทศไทย (TH) เท่านั้น การคำนวณทั้งหมดทำในเบราว์เซอร์บนเครื่องของคุณโดยไม่มีการส่งข้อมูลออกนอกเครื่อง ใช้เพื่อการประมาณการเบื้องต้นเท่านั้น โปรดตรวจสอบกับนักบัญชีหรือกรมสรรพากรก่อนยื่นแบบจริง",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML สำหรับใช้ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้งไว้ โปรดดาวน์โหลดใหม่อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้เชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่โปรดดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายคำว่า Taiwan หากเครื่องมือเล็กๆ เหล่านี้ช่วยให้คุณสะดวกขึ้น หวังว่าจะทำให้คุณหลงรักไต้หวันเพิ่มขึ้นอีกนิด",
+    "moreApps": "แอปอื่น ๆ ของ TaiOne ↗",
+    "moreAppsAria": "แอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)",
+    "feedback": "แจ้งปัญหา / เสนอแนะ / ขอแอปใหม่",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "เป็นเวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะถูกใช้งานในครั้งถัดไปที่คุณเปิดแอป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "summaryTemplate": "สรุปใบแจ้งหนี้ ({vatLabel} · หัก ณ ที่จ่าย {whtRate}% {whtCat})\nมูลค่าก่อน VAT: ฿{base}\n+ VAT ({vatRate}%): ฿{vat}\nรวมใบแจ้งหนี้: ฿{invoice}\n− หัก ณ ที่จ่าย ({whtRate}% ของฐาน): ฿{wht}\nยอดโอนสุทธิ: ฿{net}"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Thailand VAT 7% & Withholding Tax (WHT) calculation engine (2025-2026 Revenue Department rules).
+// WHT is always calculated on the pre-VAT base amount, never on the VAT-inclusive total.
+const VAT_RATE = 0.07;
+
+const WHT_RATES = Object.freeze({
+  services: 0.03,
+  rent: 0.05,
+  ads: 0.02,
+  transport: 0.01,
+  none: 0
+});
+
+const INPUT_MODES = Object.freeze(['excl', 'incl', 'net']);
+const ROUNDING_MODES = Object.freeze(['satang', 'int']);
+const MAX_AMOUNT = 100000000;
+
+function clampAmount(val, fallback = 10000) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(MAX_AMOUNT, Math.max(0, n));
+}
+
+function roundAmount(val, rounding = 'satang') {
+  if (!Number.isFinite(val)) return 0;
+  if (rounding === 'int') return Math.round(val);
+  return Math.round((val + Number.EPSILON) * 100) / 100;
+}
+
+function normalizeConfig(input = {}) {
+  const amount = clampAmount(input.amount, 10000);
+  const inputMode = INPUT_MODES.includes(input.inputMode) ? input.inputMode : 'excl';
+  const vatEnabled = typeof input.vatEnabled === 'boolean' ? input.vatEnabled : true;
+  const whtKey = Object.hasOwn(WHT_RATES, input.whtKey) ? input.whtKey : 'services';
+  const rounding = ROUNDING_MODES.includes(input.rounding) ? input.rounding : 'satang';
+  return { amount, inputMode, vatEnabled, whtKey, rounding };
+}
+
+function calculateInvoice(input = {}) {
+  const cfg = normalizeConfig(input);
+  const vatRate = cfg.vatEnabled ? VAT_RATE : 0;
+  const whtRate = WHT_RATES[cfg.whtKey];
+
+  let base = 0;
+  let vat = 0;
+  let invoiceTotal = 0;
+
+  if (cfg.inputMode === 'excl') {
+    base = roundAmount(cfg.amount, cfg.rounding);
+    vat = roundAmount(base * vatRate, cfg.rounding);
+    invoiceTotal = roundAmount(base + vat, cfg.rounding);
+  } else if (cfg.inputMode === 'incl') {
+    invoiceTotal = roundAmount(cfg.amount, cfg.rounding);
+    base = vatRate > 0 ? roundAmount(invoiceTotal / (1 + vatRate), cfg.rounding) : invoiceTotal;
+    vat = vatRate > 0 ? roundAmount(invoiceTotal - base, cfg.rounding) : 0;
+  } else {
+    // Target net received in bank: Net = Base * (1 + vatRate - whtRate)
+    const denom = 1 + vatRate - whtRate;
+    base = roundAmount(cfg.amount / denom, cfg.rounding);
+    vat = roundAmount(base * vatRate, cfg.rounding);
+    invoiceTotal = roundAmount(base + vat, cfg.rounding);
+  }
+
+  const wht = roundAmount(base * whtRate, cfg.rounding);
+  const netPayable = roundAmount(invoiceTotal - wht, cfg.rounding);
+  const netOfBase = Math.max(0, roundAmount(base - wht, cfg.rounding));
+
+  return {
+    config: cfg,
+    vatRate,
+    whtRate,
+    base,
+    vat,
+    invoiceTotal,
+    wht,
+    netPayable,
+    netOfBase
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    VAT_RATE,
+    WHT_RATES,
+    INPUT_MODES,
+    ROUNDING_MODES,
+    MAX_AMOUNT,
+    roundAmount,
+    normalizeConfig,
+    calculateInvoice
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'th-vat-wht.language';
+const stateKey = 'th-vat-wht.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+const DEFAULT_STATE = Object.freeze({
+  schemaVersion: 1,
+  amount: 10000,
+  inputMode: 'excl',
+  vatEnabled: true,
+  whtKey: 'services',
+  rounding: 'satang'
+});
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private browsing restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatTHB(amount, rounding = state.rounding) {
+  const digits = rounding === 'int' ? 0 : 2;
+  return '฿' + Number(amount || 0).toLocaleString('en-US', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits
+  });
+}
+
+function formatPlain(amount, rounding = state.rounding) {
+  const digits = rounding === 'int' ? 0 : 2;
+  return Number(amount || 0).toLocaleString('en-US', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits
+  });
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'th-vat-wht', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(storageKey, choice);
+    else localStorage.removeItem(storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+function svgEl(tag, attrs = {}, text = '') {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text) node.textContent = text;
+  return node;
+}
+
+function renderFlowBar(result) {
+  const svg = el('flowSvg');
+  if (!svg) return;
+  const W = 640;
+  const barX = 12;
+  const barY = 14;
+  const barW = W - 24;
+  const barH = 26;
+  const nodes = [];
+
+  const total = result.invoiceTotal;
+  if (total <= 0) {
+    nodes.push(svgEl('rect', {
+      x: barX, y: barY, width: barW, height: barH, rx: 6,
+      fill: '#e2e0d5'
+    }));
+    nodes.push(svgEl('text', {
+      x: W / 2, y: barY + 46, 'text-anchor': 'middle',
+      fill: '#5b665e', 'font-size': 12
+    }, '฿0.00'));
+    svg.replaceChildren(...nodes);
+    return;
+  }
+
+  const netPart = result.netOfBase;
+  const whtPart = result.wht;
+  const vatPart = result.vat;
+
+  const wNet = (netPart / total) * barW;
+  const wWht = (whtPart / total) * barW;
+  const wVat = Math.max(0, barW - wNet - wWht);
+
+  // Base bracket indicator beneath bar showing WHT is strictly inside pre-VAT Base
+  const baseW = wNet + wWht;
+
+  // Clip-like clean segments
+  if (wNet > 0.5) {
+    nodes.push(svgEl('rect', {
+      x: barX, y: barY, width: wNet, height: barH, rx: 4,
+      fill: '#2f5746'
+    }));
+  }
+  if (wWht > 0.5) {
+    nodes.push(svgEl('rect', {
+      x: barX + wNet, y: barY, width: wWht, height: barH,
+      fill: '#9a5b13'
+    }));
+  }
+  if (wVat > 0.5) {
+    nodes.push(svgEl('rect', {
+      x: barX + wNet + wWht, y: barY, width: wVat, height: barH, rx: 4,
+      fill: '#355c63'
+    }));
+  }
+
+  // Bracket under Base (netOfBase + wht)
+  if (baseW > 12) {
+    const by = barY + barH + 8;
+    nodes.push(svgEl('path', {
+      d: `M${barX + 1} ${by - 3} V${by} H${(barX + baseW - 1).toFixed(1)} V${by - 3}`,
+      fill: 'none', stroke: '#5b665e', 'stroke-width': 1.3
+    }));
+    const basePct = ((result.base / total) * 100).toFixed(1) + '%';
+    nodes.push(svgEl('text', {
+      x: barX + baseW / 2, y: by + 16,
+      'text-anchor': 'middle', fill: '#5b665e', 'font-size': 11.5, 'font-weight': 600
+    }, `Base ${basePct} → ${formatTHB(result.base)}`));
+  }
+
+  // VAT percentage callout when VAT is enabled
+  if (wVat > 14) {
+    const vatPct = ((vatPart / total) * 100).toFixed(1) + '%';
+    const vx = Math.min(W - 44, barX + baseW + wVat / 2);
+    nodes.push(svgEl('text', {
+      x: vx, y: barY + barH + 24,
+      'text-anchor': 'middle', fill: '#355c63', 'font-size': 11.5, 'font-weight': 600
+    }, `VAT ${vatPct}`));
+  }
+
+  svg.replaceChildren(...nodes);
+}
+
+function whtCategoryName(key, t) {
+  if (key === 'services') return t.whtServices;
+  if (key === 'rent') return t.whtRent;
+  if (key === 'ads') return t.whtAds;
+  if (key === 'transport') return t.whtTransport;
+  return t.whtNone;
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const result = calculateInvoice(state);
+  state = result.config;
+
+  const vatPct = Math.round(result.vatRate * 100);
+  const whtPct = Math.round(result.whtRate * 100);
+
+  // Hero card
+  const pill = el('taxStatusPill');
+  pill.dataset.vat = state.vatEnabled ? 'on' : 'off';
+  pill.textContent = (state.vatEnabled ? t.statusBadgeVatWht : t.statusBadgeNoVat)
+    .replace('{vat}', String(vatPct))
+    .replace('{wht}', String(whtPct));
+
+  el('netPayableValue').textContent = formatTHB(result.netPayable);
+  el('heroBase').textContent = formatTHB(result.base);
+  el('heroVat').textContent = '+' + formatTHB(result.vat);
+  el('heroWht').textContent = '−' + formatTHB(result.wht);
+  el('heroInvoiceTotal').textContent = formatTHB(result.invoiceTotal);
+
+  // Input label per mode
+  const amountLabelMap = {
+    excl: t.amountLabelExcl,
+    incl: t.amountLabelIncl,
+    net: t.amountLabelNet
+  };
+  el('amountLabel').textContent = amountLabelMap[state.inputMode];
+
+  // Segmented active states
+  for (const btn of document.querySelectorAll('[data-mode]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.mode === state.inputMode));
+  }
+  for (const btn of document.querySelectorAll('[data-vat]')) {
+    btn.setAttribute('aria-pressed', String((btn.dataset.vat === '1') === state.vatEnabled));
+  }
+  for (const btn of document.querySelectorAll('[data-wht]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.wht === state.whtKey));
+  }
+  for (const btn of document.querySelectorAll('[data-preset]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.preset) === state.amount));
+  }
+  for (const btn of document.querySelectorAll('[data-rounding]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.rounding === state.rounding));
+  }
+
+  // Sync numeric input without disturbing active typing
+  const amtInput = el('amount');
+  if (document.activeElement !== amtInput) {
+    amtInput.value = String(state.amount);
+  }
+
+  // Breakdown grid
+  el('bdBase').textContent = formatTHB(result.base);
+  el('bdVatLabel').textContent = t.bdVat.replace('{rate}', String(vatPct));
+  el('bdVat').textContent = formatTHB(result.vat);
+  el('bdInvoice').textContent = formatTHB(result.invoiceTotal);
+  el('bdWhtLabel').textContent = t.bdWht.replace('{rate}', String(whtPct));
+  el('bdWht').textContent = '−' + formatTHB(result.wht);
+
+  renderFlowBar(result);
+}
+
+// Event wiring
+for (const btn of document.querySelectorAll('[data-mode]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, inputMode: btn.dataset.mode });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-vat]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, vatEnabled: btn.dataset.vat === '1' });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-wht]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, whtKey: btn.dataset.wht });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-preset]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, amount: Number(btn.dataset.preset) });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-rounding]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, rounding: btn.dataset.rounding });
+    saveState();
+    render();
+  };
+}
+
+function updateAmount(next) {
+  state = normalizeConfig({ ...state, amount: next });
+  saveState();
+  render();
+}
+
+el('amountDown').onclick = () => updateAmount(Math.max(0, state.amount - 1000));
+el('amountUp').onclick = () => updateAmount(state.amount + 1000);
+el('amount').oninput = () => {
+  const raw = el('amount').value;
+  if (raw === '') {
+    updateAmount(0);
+    return;
+  }
+  const v = Number(raw);
+  if (Number.isFinite(v) && v >= 0) updateAmount(v);
+};
+el('amount').onblur = () => { el('amount').value = String(state.amount); };
+
+async function copyText(text, successMsg, failMsg) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(successMsg);
+      return true;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    showToast(ok ? successMsg : failMsg);
+    return ok;
+  } catch {
+    showToast(failMsg);
+    return false;
+  }
+}
+
+el('copySummary').onclick = async () => {
+  const code = currentLang();
+  const t = messages[code];
+  const res = calculateInvoice(state);
+  const vatPct = Math.round(res.vatRate * 100);
+  const whtPct = Math.round(res.whtRate * 100);
+  const text = t.summaryTemplate
+    .replace('{vatLabel}', state.vatEnabled ? t.vatYes : t.vatNo)
+    .replaceAll('{whtRate}', String(whtPct))
+    .replace('{whtCat}', whtCategoryName(state.whtKey, t))
+    .replace('{vatRate}', String(vatPct))
+    .replace('{base}', formatPlain(res.base))
+    .replace('{vat}', formatPlain(res.vat))
+    .replace('{invoice}', formatPlain(res.invoiceTotal))
+    .replace('{wht}', formatPlain(res.wht))
+    .replace('{net}', formatPlain(res.netPayable));
+  await copyText(text, t.copied, t.copyFallback);
+};
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const t = messages[currentLang()];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    await copyText(summary, t.shareCopied, t.shareFailed);
+  };
+}
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_STATE);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+</body>
+</html>
