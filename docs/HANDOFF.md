@@ -44,3 +44,5 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs th-vat-wht
 ## 已知限制與下一步
 - 由 GH 發布員統一完成建倉、推送、Pages 啟用與公開清單收錄。
 - 日後由 `Beta` 轉正式版前，依規範補齊全 18 語系 UI 與 5 角色黑盒假人驗貨（Persona QA）。
+
+- 2026-12-27 (v001): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
