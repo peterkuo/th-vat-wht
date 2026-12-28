@@ -1,5 +1,20 @@
 'use strict';
 
+// Annual review is a maintenance checkpoint, not a statutory sunset.
+const LAW_META = Object.freeze({
+  region: 'TH',
+  taxYear: 2026,
+  effectiveFrom: '2026-10-01',
+  reviewDue: '2026-12-31',
+  authority: "Thai Cabinet · VAT 7%",
+  officialUrl: 'https://www.thaigov.go.th/th/news/166956'
+});
+
+function needsLawReview(now = new Date()) {
+  // Both jurisdictions use UTC+7, including at the year boundary.
+  return new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 10) > LAW_META.reviewDue;
+}
+
 // Thailand VAT 7% & Withholding Tax (WHT) calculation engine (2025-2026 Revenue Department rules).
 // WHT is always calculated on the pre-VAT base amount, never on the VAT-inclusive total.
 const VAT_RATE = 0.07;
@@ -42,32 +57,36 @@ function calculateInvoice(input = {}) {
   const vatRate = cfg.vatEnabled ? VAT_RATE : 0;
   const whtRate = WHT_RATES[cfg.whtKey];
 
-  let base = 0;
-  let vat = 0;
-  let invoiceTotal = 0;
-
-  if (cfg.inputMode === 'excl') {
-    base = roundAmount(cfg.amount, cfg.rounding);
-    vat = roundAmount(base * vatRate, cfg.rounding);
-    invoiceTotal = roundAmount(base + vat, cfg.rounding);
-  } else if (cfg.inputMode === 'incl') {
-    invoiceTotal = roundAmount(cfg.amount, cfg.rounding);
-    base = vatRate > 0 ? roundAmount(invoiceTotal / (1 + vatRate), cfg.rounding) : invoiceTotal;
-    vat = vatRate > 0 ? roundAmount(invoiceTotal - base, cfg.rounding) : 0;
-  } else {
-    // Target net received in bank: Net = Base * (1 + vatRate - whtRate)
-    const denom = 1 + vatRate - whtRate;
-    base = roundAmount(cfg.amount / denom, cfg.rounding);
-    vat = roundAmount(base * vatRate, cfg.rounding);
-    invoiceTotal = roundAmount(base + vat, cfg.rounding);
+  // Calculate all line items in integer satang (or whole baht).
+  const scale = cfg.rounding === 'int' ? 1 : 100;
+  const target = Math.round(cfg.amount * scale);
+  const v = Math.round(vatRate * 100);
+  const w = Math.round(whtRate * 100);
+  const tax = (value, rate) => Math.round(value * rate / 100);
+  const net = value => value + tax(value, v) - tax(value, w);
+  let units = target;
+  if (cfg.inputMode === 'incl') units = Math.round(target * 100 / (100 + v));
+  if (cfg.inputMode === 'net') {
+    // Each rounded tax differs from its exact value by <= half a unit.
+    const center = Math.round(target * 100 / (100 + v - w));
+    units = center;
+    for (let delta = 1; delta <= 2; delta++) {
+      for (const candidate of [center - delta, center + delta]) {
+        if (candidate >= 0 && Math.abs(net(candidate) - target) < Math.abs(net(units) - target)) units = candidate;
+      }
+    }
   }
-
-  const wht = roundAmount(base * whtRate, cfg.rounding);
-  const netPayable = roundAmount(invoiceTotal - wht, cfg.rounding);
-  const netOfBase = Math.max(0, roundAmount(base - wht, cfg.rounding));
-
+  const vatUnits = cfg.inputMode === 'incl' ? target - units : tax(units, v);
+  const withheld = tax(units, w);
+  const base = units / scale;
+  const vat = vatUnits / scale;
+  const invoiceTotal = (units + vatUnits) / scale;
+  const wht = withheld / scale;
+  const netPayable = (units + vatUnits - withheld) / scale;
+  const netOfBase = (units - withheld) / scale;
   return {
     config: cfg,
+    difference: roundAmount(netPayable - cfg.amount, 'satang'),
     vatRate,
     whtRate,
     base,
@@ -81,6 +100,7 @@ function calculateInvoice(input = {}) {
 
 if (typeof module !== 'undefined') {
   module.exports = {
+    LAW_META, needsLawReview,
     VAT_RATE,
     WHT_RATES,
     INPUT_MODES,

@@ -94,7 +94,22 @@ function formatPlain(amount, rounding = state.rounding) {
   });
 }
 
+function updateLawNotice() {
+  const banner = el('lawWarning');
+  banner.hidden = !needsLawReview();
+  banner.textContent = currentLang() === 'en'
+    ? 'Review due. Check the latest official guidance before using these estimates.'
+    : 'ถึงเวลาทบทวนข้อมูล โปรดตรวจสอบประกาศล่าสุดของทางการก่อนใช้ผลคำนวณ';
+  for (const node of document.querySelectorAll('.law-source')) {
+    node.textContent = LAW_META.taxYear + ' · ' + LAW_META.authority;
+    node.title = LAW_META.officialUrl;
+  }
+}
+document.addEventListener('visibilitychange', updateLawNotice);
+window.addEventListener('pageshow', updateLawNotice);
+
 function translate() {
+  updateLawNotice();
   const code = currentLang();
   const t = messages[code];
   document.documentElement.lang = code;
@@ -252,10 +267,15 @@ function render() {
     .replace('{vat}', String(vatPct))
     .replace('{wht}', String(whtPct));
 
+  const diff = el('netDifference');
+  diff.hidden = state.inputMode !== 'net';
+  diff.textContent = (currentLang() === 'th' ? 'เป้าหมาย ' : 'Target ') + formatTHB(state.amount, 'satang') +
+    (currentLang() === 'th' ? ' · ผลต่างจากการปัดเศษ ' : ' · Rounding difference ') +
+    (result.difference > 0 ? '+' : '') + formatTHB(result.difference, 'satang');
   el('netPayableValue').textContent = formatTHB(result.netPayable);
   el('heroBase').textContent = formatTHB(result.base);
   el('heroVat').textContent = '+' + formatTHB(result.vat);
-  el('heroWht').textContent = '−' + formatTHB(result.wht);
+  el('heroWht').textContent = (result.wht ? '−' : '') + formatTHB(result.wht);
   el('heroInvoiceTotal').textContent = formatTHB(result.invoiceTotal);
 
   // Input label per mode
@@ -270,7 +290,7 @@ function render() {
   for (const btn of document.querySelectorAll('[data-mode]')) {
     btn.setAttribute('aria-pressed', String(btn.dataset.mode === state.inputMode));
   }
-  for (const btn of document.querySelectorAll('[data-vat]')) {
+  for (const btn of document.querySelectorAll('button[data-vat]')) {
     btn.setAttribute('aria-pressed', String((btn.dataset.vat === '1') === state.vatEnabled));
   }
   for (const btn of document.querySelectorAll('[data-wht]')) {
@@ -295,7 +315,7 @@ function render() {
   el('bdVat').textContent = formatTHB(result.vat);
   el('bdInvoice').textContent = formatTHB(result.invoiceTotal);
   el('bdWhtLabel').textContent = t.bdWht.replace('{rate}', String(whtPct));
-  el('bdWht').textContent = '−' + formatTHB(result.wht);
+  el('bdWht').textContent = (result.wht ? '−' : '') + formatTHB(result.wht);
 
   renderFlowBar(result);
 }
@@ -309,7 +329,7 @@ for (const btn of document.querySelectorAll('[data-mode]')) {
   };
 }
 
-for (const btn of document.querySelectorAll('[data-vat]')) {
+for (const btn of document.querySelectorAll('button[data-vat]')) {
   btn.onclick = () => {
     state = normalizeConfig({ ...state, vatEnabled: btn.dataset.vat === '1' });
     saveState();
@@ -402,7 +422,7 @@ el('copySummary').onclick = async () => {
     .replace('{invoice}', formatPlain(res.invoiceTotal))
     .replace('{wht}', formatPlain(res.wht))
     .replace('{net}', formatPlain(res.netPayable));
-  await copyText(text, t.copied, t.copyFallback);
+  await copyText(text + (el('netDifference').hidden ? '' : '\n' + el('netDifference').textContent), t.copied, t.copyFallback);
 };
 
 const shareBtn = el('share');

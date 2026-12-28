@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html data-region="TH" lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -35,12 +35,12 @@
 
 [hidden] { display: none !important; }
 /* Keep the backdrop full-bleed and the header below the upper blur. */
-:root { --top-gap: 40px }
+:root { --top-gap: 16px }
 @supports (height: 1svh) {
-  :root { --top-gap: clamp(40px, 6svh, 72px) }
+  :root { --top-gap: clamp(12px, 2svh, 24px) }
 }
 @media (max-height: 500px) {
-  :root { --top-gap: 28px }
+  :root { --top-gap: 10px }
 }
 
 body {
@@ -49,6 +49,7 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
 }
 
@@ -56,6 +57,7 @@ main {
   width: min(100%, 48rem);
   min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   align-content: start;
 }
@@ -146,6 +148,7 @@ button:active { filter: brightness(0.92) }
   border-radius: var(--radius);
   padding: 14px 16px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   min-width: 0;
 }
@@ -203,6 +206,7 @@ button:active { filter: brightness(0.92) }
 
 .strip-cell {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
   min-width: 0;
 }
@@ -234,6 +238,7 @@ button:active { filter: brightness(0.92) }
 
 .field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   min-width: 0;
 }
@@ -443,6 +448,7 @@ button:active { filter: brightness(0.92) }
   border-radius: 10px;
   padding: 8px 10px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
   min-width: 0;
 }
@@ -543,6 +549,7 @@ p { margin-top: .25rem }
 
 .rule-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   margin-block: 8px;
 }
@@ -635,6 +642,40 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
     scroll-behavior: auto !important;
   }
 }
+
+#lawWarning {
+  margin: 0;
+  padding: 8px 12px;
+  color: #644607;
+  background: #fff2bf;
+  border-radius: 10px;
+  font-size: .9rem;
+}
+.law-source { color: var(--muted); font-size: .78rem; overflow-wrap: anywhere }
+dialog #language { width: 100%; margin-block: 6px }
+input, output, .num { min-width: 0; font-variant-numeric: tabular-nums }
+output, .num { overflow-wrap: anywhere }
+.topbar { flex-wrap: nowrap }
+.brand { flex: 1 }
+@media (max-width: 600px) {
+  :root { --top-gap: 10px }
+  .title-row { gap: 4px; flex-wrap: nowrap }
+  .title-row strong { font-size: clamp(.87rem, 4vw, 1rem); line-height: 1.15 }
+  .region-badge { display: none }
+  .card { padding: 12px; gap: 9px }
+}
+@media (min-width: 980px) {
+  main {
+    width: min(100%, 73rem);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .topbar, #lawWarning, .mode-tabs { grid-column: 1 / -1 }
+  .hero-card { grid-column: 1 }
+  .controls-card { grid-column: 1 }
+  main > section.card:last-of-type { grid-column: 2; grid-row: 3 / span 2 }
+  #lawWarning[hidden] ~ section.card:last-of-type { grid-row: 2 / span 2 }
+}
 </style>
 </head>
 <body>
@@ -652,10 +693,10 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
         </span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
+    <p id="lawWarning" role="status" hidden></p>
 
     <section class="card hero-card" aria-live="polite">
       <div class="hero-head">
@@ -664,6 +705,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
       </div>
       <div class="hero-metric">
         <output id="netPayableValue" dir="ltr">฿10,400.00</output>
+        <small id="netDifference" hidden></small>
       </div>
       <div class="hero-strip" dir="ltr">
         <div class="strip-cell">
@@ -710,7 +752,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
           <button id="amountDown" type="button" aria-label="-1000">−1k</button>
           <div class="input-wrap" dir="ltr">
             <span class="currency-prefix" aria-hidden="true">฿</span>
-            <input id="amount" type="number" inputmode="decimal" min="0" max="100000000" step="100" value="10000">
+            <input size="1" id="amount" type="number" inputmode="decimal" min="0" max="100000000" step="0.01" value="10000">
           </div>
           <button id="amountUp" type="button" aria-label="+1000">+1k</button>
         </div>
@@ -803,6 +845,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
         <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
       </div>
       <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+      <small class="law-source"></small>
     </section>
   </main>
 
@@ -811,6 +854,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
       <h2 id="guide" data-text="help">Help &amp; Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <select id="language" aria-label="Language"></select>
     <button id="share" type="button" data-text="share">Share</button>
 
     <section class="help-section">
@@ -830,6 +874,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
     <section class="help-section">
       <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
       <p data-text="regionNotice"></p>
+      <small class="law-source"></small>
     </section>
 
     <p data-text="fixedVersion"></p>
@@ -920,7 +965,7 @@ const messages = {
     "whtNone": "No WHT",
     "whtNoneSub": "Goods / <฿1,000",
     "flowTitle": "Invoice breakdown (WHT applies to Base only)",
-    "legendNet": "Net cash",
+    "legendNet": "Net excl. VAT",
     "legendWht": "WHT (50 Tawi)",
     "legendVat": "VAT (RD)",
     "bdBase": "Service base (excl. VAT)",
@@ -939,7 +984,7 @@ const messages = {
     "roundingInt": "Nearest Baht (Whole ฿1)",
     "roundingNote": "Standard Thai e-Tax invoices use 2 decimals (satang). Choose whole Baht if your client rounds payment transfers.",
     "thRulesHeading": "Thailand VAT & WHT Rules (2025–2026)",
-    "thRulesBody": "Under the Thai Revenue Code, Withholding Tax (1% transport, 2% advertising, 3% services, 5% rent) is always computed on the pre-VAT service base—never on the VAT-inclusive total. VAT remains 7% (6.3% + 0.7% local tax) through 2026; registration is mandatory above ฿1.8M/year. Juristic payers generally withhold WHT on payments ≥ ฿1,000 and issue a 50 Tawi certificate (P.N.D.3 / P.N.D.53).",
+    "thRulesBody": "Under the Thai Revenue Code, Withholding Tax (1% transport, 2% advertising, 3% services, 5% rent) is always computed on the pre-VAT service base—never on the VAT-inclusive total. VAT remains 7% (6.3% + 0.7% local tax) through 30 September 2027; registration is mandatory above ฿1.8M/year. Juristic payers generally withhold WHT on payments ≥ ฿1,000 and issue a 50 Tawi certificate (P.N.D.3 / P.N.D.53).",
     "regionHeading": "Applicable Region & Disclaimer",
     "regionNotice": "Built strictly for Thailand (TH) invoicing and tax estimation. Calculations run 100% locally in your browser with zero uploads and serve as estimation reference only — verify official filings and 50 Tawi amounts with your accountant or the Thai Revenue Department.",
     "pastTitle": "Version history",
@@ -1012,7 +1057,7 @@ const messages = {
     "whtNone": "ไม่หัก",
     "whtNoneSub": "ซื้อสินค้า / ต่ำกว่า ฿1,000",
     "flowTitle": "สัดส่วนยอดเงิน (หัก ณ ที่จ่ายคิดจากฐานก่อน VAT เท่านั้น)",
-    "legendNet": "รับสุทธิ",
+    "legendNet": "สุทธิไม่รวม VAT",
     "legendWht": "หัก ณ ที่จ่าย (50 ทวิ)",
     "legendVat": "VAT (นำส่ง)",
     "bdBase": "มูลค่าก่อน VAT",
@@ -1079,6 +1124,21 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 <script>
 'use strict';
 
+// Annual review is a maintenance checkpoint, not a statutory sunset.
+const LAW_META = Object.freeze({
+  region: 'TH',
+  taxYear: 2026,
+  effectiveFrom: '2026-10-01',
+  reviewDue: '2026-12-31',
+  authority: "Thai Cabinet · VAT 7%",
+  officialUrl: 'https://www.thaigov.go.th/th/news/166956'
+});
+
+function needsLawReview(now = new Date()) {
+  // Both jurisdictions use UTC+7, including at the year boundary.
+  return new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 10) > LAW_META.reviewDue;
+}
+
 // Thailand VAT 7% & Withholding Tax (WHT) calculation engine (2025-2026 Revenue Department rules).
 // WHT is always calculated on the pre-VAT base amount, never on the VAT-inclusive total.
 const VAT_RATE = 0.07;
@@ -1121,32 +1181,36 @@ function calculateInvoice(input = {}) {
   const vatRate = cfg.vatEnabled ? VAT_RATE : 0;
   const whtRate = WHT_RATES[cfg.whtKey];
 
-  let base = 0;
-  let vat = 0;
-  let invoiceTotal = 0;
-
-  if (cfg.inputMode === 'excl') {
-    base = roundAmount(cfg.amount, cfg.rounding);
-    vat = roundAmount(base * vatRate, cfg.rounding);
-    invoiceTotal = roundAmount(base + vat, cfg.rounding);
-  } else if (cfg.inputMode === 'incl') {
-    invoiceTotal = roundAmount(cfg.amount, cfg.rounding);
-    base = vatRate > 0 ? roundAmount(invoiceTotal / (1 + vatRate), cfg.rounding) : invoiceTotal;
-    vat = vatRate > 0 ? roundAmount(invoiceTotal - base, cfg.rounding) : 0;
-  } else {
-    // Target net received in bank: Net = Base * (1 + vatRate - whtRate)
-    const denom = 1 + vatRate - whtRate;
-    base = roundAmount(cfg.amount / denom, cfg.rounding);
-    vat = roundAmount(base * vatRate, cfg.rounding);
-    invoiceTotal = roundAmount(base + vat, cfg.rounding);
+  // Calculate all line items in integer satang (or whole baht).
+  const scale = cfg.rounding === 'int' ? 1 : 100;
+  const target = Math.round(cfg.amount * scale);
+  const v = Math.round(vatRate * 100);
+  const w = Math.round(whtRate * 100);
+  const tax = (value, rate) => Math.round(value * rate / 100);
+  const net = value => value + tax(value, v) - tax(value, w);
+  let units = target;
+  if (cfg.inputMode === 'incl') units = Math.round(target * 100 / (100 + v));
+  if (cfg.inputMode === 'net') {
+    // Each rounded tax differs from its exact value by <= half a unit.
+    const center = Math.round(target * 100 / (100 + v - w));
+    units = center;
+    for (let delta = 1; delta <= 2; delta++) {
+      for (const candidate of [center - delta, center + delta]) {
+        if (candidate >= 0 && Math.abs(net(candidate) - target) < Math.abs(net(units) - target)) units = candidate;
+      }
+    }
   }
-
-  const wht = roundAmount(base * whtRate, cfg.rounding);
-  const netPayable = roundAmount(invoiceTotal - wht, cfg.rounding);
-  const netOfBase = Math.max(0, roundAmount(base - wht, cfg.rounding));
-
+  const vatUnits = cfg.inputMode === 'incl' ? target - units : tax(units, v);
+  const withheld = tax(units, w);
+  const base = units / scale;
+  const vat = vatUnits / scale;
+  const invoiceTotal = (units + vatUnits) / scale;
+  const wht = withheld / scale;
+  const netPayable = (units + vatUnits - withheld) / scale;
+  const netOfBase = (units - withheld) / scale;
   return {
     config: cfg,
+    difference: roundAmount(netPayable - cfg.amount, 'satang'),
     vatRate,
     whtRate,
     base,
@@ -1160,6 +1224,7 @@ function calculateInvoice(input = {}) {
 
 if (typeof module !== 'undefined') {
   module.exports = {
+    LAW_META, needsLawReview,
     VAT_RATE,
     WHT_RATES,
     INPUT_MODES,
@@ -1268,7 +1333,22 @@ function formatPlain(amount, rounding = state.rounding) {
   });
 }
 
+function updateLawNotice() {
+  const banner = el('lawWarning');
+  banner.hidden = !needsLawReview();
+  banner.textContent = currentLang() === 'en'
+    ? 'Review due. Check the latest official guidance before using these estimates.'
+    : 'ถึงเวลาทบทวนข้อมูล โปรดตรวจสอบประกาศล่าสุดของทางการก่อนใช้ผลคำนวณ';
+  for (const node of document.querySelectorAll('.law-source')) {
+    node.textContent = LAW_META.taxYear + ' · ' + LAW_META.authority;
+    node.title = LAW_META.officialUrl;
+  }
+}
+document.addEventListener('visibilitychange', updateLawNotice);
+window.addEventListener('pageshow', updateLawNotice);
+
 function translate() {
+  updateLawNotice();
   const code = currentLang();
   const t = messages[code];
   document.documentElement.lang = code;
@@ -1426,10 +1506,15 @@ function render() {
     .replace('{vat}', String(vatPct))
     .replace('{wht}', String(whtPct));
 
+  const diff = el('netDifference');
+  diff.hidden = state.inputMode !== 'net';
+  diff.textContent = (currentLang() === 'th' ? 'เป้าหมาย ' : 'Target ') + formatTHB(state.amount, 'satang') +
+    (currentLang() === 'th' ? ' · ผลต่างจากการปัดเศษ ' : ' · Rounding difference ') +
+    (result.difference > 0 ? '+' : '') + formatTHB(result.difference, 'satang');
   el('netPayableValue').textContent = formatTHB(result.netPayable);
   el('heroBase').textContent = formatTHB(result.base);
   el('heroVat').textContent = '+' + formatTHB(result.vat);
-  el('heroWht').textContent = '−' + formatTHB(result.wht);
+  el('heroWht').textContent = (result.wht ? '−' : '') + formatTHB(result.wht);
   el('heroInvoiceTotal').textContent = formatTHB(result.invoiceTotal);
 
   // Input label per mode
@@ -1444,7 +1529,7 @@ function render() {
   for (const btn of document.querySelectorAll('[data-mode]')) {
     btn.setAttribute('aria-pressed', String(btn.dataset.mode === state.inputMode));
   }
-  for (const btn of document.querySelectorAll('[data-vat]')) {
+  for (const btn of document.querySelectorAll('button[data-vat]')) {
     btn.setAttribute('aria-pressed', String((btn.dataset.vat === '1') === state.vatEnabled));
   }
   for (const btn of document.querySelectorAll('[data-wht]')) {
@@ -1469,7 +1554,7 @@ function render() {
   el('bdVat').textContent = formatTHB(result.vat);
   el('bdInvoice').textContent = formatTHB(result.invoiceTotal);
   el('bdWhtLabel').textContent = t.bdWht.replace('{rate}', String(whtPct));
-  el('bdWht').textContent = '−' + formatTHB(result.wht);
+  el('bdWht').textContent = (result.wht ? '−' : '') + formatTHB(result.wht);
 
   renderFlowBar(result);
 }
@@ -1483,7 +1568,7 @@ for (const btn of document.querySelectorAll('[data-mode]')) {
   };
 }
 
-for (const btn of document.querySelectorAll('[data-vat]')) {
+for (const btn of document.querySelectorAll('button[data-vat]')) {
   btn.onclick = () => {
     state = normalizeConfig({ ...state, vatEnabled: btn.dataset.vat === '1' });
     saveState();
@@ -1576,7 +1661,7 @@ el('copySummary').onclick = async () => {
     .replace('{invoice}', formatPlain(res.invoiceTotal))
     .replace('{wht}', formatPlain(res.wht))
     .replace('{net}', formatPlain(res.netPayable));
-  await copyText(text, t.copied, t.copyFallback);
+  await copyText(text + (el('netDifference').hidden ? '' : '\n' + el('netDifference').textContent), t.copied, t.copyFallback);
 };
 
 const shareBtn = el('share');
