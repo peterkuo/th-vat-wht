@@ -1,0 +1,44 @@
+{
+  "version": "1.0.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "TH-AMOUNT-001: Non-negative THB up to 100,000,000.00 with 2-decimal satang precision and strict grouping",
+      "regional": true
+    },
+    "amountField": {
+      "kind": "field",
+      "basis": "TH-FIELD-001: Invalid THB input retracts net payable and recovers cleanly",
+      "regional": true
+    },
+    "netDiscreteGapBoundary": {
+      "kind": "boundary",
+      "basis": "TH-NET-GAP-008: Discrete 2-satang jump from 0.07 -> 0.07 to 0.08 -> 0.09 (skipping 0.08)",
+      "regional": true
+    },
+    "targetNetWholeBahtInverse": {
+      "kind": "inverse",
+      "basis": "TH-INVERSE-001: Target net whole-Baht inverse solver (7% VAT, 3% WHT) with consistent upward tie-break",
+      "regional": true
+    }
+  }
+}

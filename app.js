@@ -1,8 +1,9 @@
 'use strict';
 
 const el = id => document.getElementById(id);
-const storageKey = 'th-vat-wht.language';
-const stateKey = 'th-vat-wht.state.v1';
+const storageKey = STORAGE_KEYS.lang;
+const stateKey = STORAGE_KEYS.stateV1;
+const stateV2Key = STORAGE_KEYS.stateV2;
 const language = el('language');
 const dialog = document.querySelector('dialog');
 const toast = el('toast');
@@ -49,20 +50,37 @@ function showToast(message, options = {}) {
 }
 
 function loadState() {
-  try {
-    const raw = localStorage.getItem(stateKey);
-    if (!raw) return normalizeConfig(DEFAULT_STATE);
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
-    return normalizeConfig(parsed);
-  } catch {
-    return normalizeConfig(DEFAULT_STATE);
-  }
+  return loadStateWithMigration({
+    getItem: key => { try { return localStorage.getItem(key); } catch { return null; } },
+    setItem: (key, val) => { try { localStorage.setItem(key, val); } catch {} },
+    removeItem: key => { try { localStorage.removeItem(key); } catch {} }
+  }, DEFAULT_STATE);
 }
 
 function saveState() {
   try {
-    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+    const v2 = transformV1ToV2(state);
+    if (isValidStateV2(v2)) {
+      const existingV2Raw = localStorage.getItem(stateV2Key);
+      let allowV2Write = true;
+      if (existingV2Raw !== null) {
+        try {
+          const parsed = JSON.parse(existingV2Raw);
+          if (parsed && typeof parsed.schemaVersion === 'number' && parsed.schemaVersion > 2) {
+            allowV2Write = false;
+          }
+        } catch {
+          allowV2Write = false;
+        }
+      }
+      if (allowV2Write) {
+        localStorage.setItem(stateV2Key, JSON.stringify(v2));
+      }
+      const proj = projectV2ToV1(v2);
+      if (proj.lossless) {
+        localStorage.setItem(stateKey, JSON.stringify(proj.v1State));
+      }
+    }
   } catch {
     // Ignore storage quota or private browsing restrictions cleanly.
   }

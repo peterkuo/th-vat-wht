@@ -1,0 +1,501 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "th-vat-wht",
+  "cases": [
+    {
+      "id": "TH-LS1-EXCL-100K-SERVICES-3",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "th-2026-rd807",
+      "sourceRefs": [
+        "RD-6043",
+        "RD-6044",
+        "LAW-SPEC-Case-1"
+      ],
+      "input": {
+        "amount": "100000.00",
+        "inputMode": "excl",
+        "vatEnabled": true,
+        "whtKey": "services",
+        "rounding": "satang"
+      },
+      "expected": {
+        "baseMinor": "10000000",
+        "vatMinor": "700000",
+        "invoiceTotalMinor": "10700000",
+        "whtMinor": "300000",
+        "netPayableMinor": "10400000",
+        "netOfBaseMinor": "9700000"
+      },
+      "derivation": [
+        "Pre-VAT base = THB 100,000.00 (10,000,000 satang)",
+        "VAT 7% = 7,000.00; Invoice total = 107,000.00",
+        "WHT 3% on pre-VAT base = 3,000.00; Net payable = 107,000.00 - 3,000.00 = 104,000.00"
+      ]
+    },
+    {
+      "id": "TH-LS2-EXCL-100K-RENT-5",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "th-2026-rd807",
+      "sourceRefs": [
+        "RD-6044",
+        "LAW-SPEC-Case-2"
+      ],
+      "input": {
+        "amount": "100000.00",
+        "inputMode": "excl",
+        "vatEnabled": true,
+        "whtKey": "rent",
+        "rounding": "satang"
+      },
+      "expected": {
+        "baseMinor": "10000000",
+        "vatMinor": "700000",
+        "invoiceTotalMinor": "10700000",
+        "whtMinor": "500000",
+        "netPayableMinor": "10200000"
+      },
+      "derivation": [
+        "Pre-VAT base = THB 100,000.00; VAT 7% = 7,000.00; Gross = 107,000.00",
+        "Rent WHT 5% on pre-VAT base = 5,000.00; Net payable = 102,000.00"
+      ]
+    },
+    {
+      "id": "TH-LS3-EXCL-100K-TRANSPORT-1",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "th-2026-rd807",
+      "sourceRefs": [
+        "RD-6044",
+        "LAW-SPEC-Case-3"
+      ],
+      "input": {
+        "amount": "100000.00",
+        "inputMode": "excl",
+        "vatEnabled": true,
+        "whtKey": "transport",
+        "rounding": "satang"
+      },
+      "expected": {
+        "baseMinor": "10000000",
+        "vatMinor": "700000",
+        "invoiceTotalMinor": "10700000",
+        "whtMinor": "100000",
+        "netPayableMinor": "10600000"
+      },
+      "derivation": [
+        "Pre-VAT base = THB 100,000.00; VAT 7% = 7,000.00; Gross = 107,000.00",
+        "Transport WHT 1% on pre-VAT base = 1,000.00; Net payable = 106,000.00"
+      ]
+    },
+    {
+      "id": "TH-LS4-EXCL-100K-ADS-2",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "th-2026-rd807",
+      "sourceRefs": [
+        "RD-6044",
+        "LAW-SPEC-Case-4"
+      ],
+      "input": {
+        "amount": "100000.00",
+        "inputMode": "excl",
+        "vatEnabled": true,
+        "whtKey": "ads",
+        "rounding": "satang"
+      },
+      "expected": {
+        "baseMinor": "10000000",
+        "vatMinor": "700000",
+        "invoiceTotalMinor": "10700000",
+        "whtMinor": "200000",
+        "netPayableMinor": "10500000"
+      },
+      "derivation": [
+        "Pre-VAT base = THB 100,000.00; VAT 7% = 7,000.00; Gross = 107,000.00",
+        "Advertising WHT 2% on pre-VAT base = 2,000.00; Net payable = 105,000.00"
+      ]
+    },
+    {
+      "id": "TH-LS5-INCL-107K-SERVICES-3",
+      "kind": "inverse",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "th-2026-rd807",
+      "sourceRefs": [
+        "RD-6043",
+        "RD-6044",
+        "LAW-SPEC-Case-5"
+      ],
+      "input": {
+        "amount": "107000.00",
+        "inputMode": "incl",
+        "vatEnabled": true,
+        "whtKey": "services",
+        "rounding": "satang"
+      },
+      "expected": {
+        "baseMinor": "10000000",
+        "vatMinor": "700000",
+        "invoiceTotalMinor": "10700000",
+        "whtMinor": "300000",
+        "netPayableMinor": "10400000"
+      },
+      "derivation": [
+        "Inclusive gross = 107,000.00 -> base = 107,000.00 / 1.07 = 100,000.00",
+        "VAT = 107,000.00 - 100,000.00 = 7,000.00",
+        "WHT 3% on pre-VAT base = 3,000.00; Net payable = 104,000.00"
+      ]
+    },
+    {
+      "id": "TH-NON-VAT-10K-SERVICES-3",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "th-2026-rd807",
+      "sourceRefs": [
+        "RD-6043",
+        "RD-6044"
+      ],
+      "input": {
+        "amount": "10000.00",
+        "inputMode": "excl",
+        "vatEnabled": false,
+        "whtKey": "services",
+        "rounding": "satang"
+      },
+      "expected": {
+        "baseMinor": "1000000",
+        "vatMinor": "0",
+        "invoiceTotalMinor": "1000000",
+        "whtMinor": "30000",
+        "netPayableMinor": "970000"
+      },
+      "derivation": [
+        "Non-VAT: VAT = 0.00; Invoice total = 10,000.00",
+        "WHT 3% = 300.00; Net payable = 9,700.00"
+      ]
+    },
+    {
+      "id": "TH-NO-WHT-10K",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "th-2026-rd807",
+      "sourceRefs": [
+        "RD-6043"
+      ],
+      "input": {
+        "amount": "10000.00",
+        "inputMode": "excl",
+        "vatEnabled": true,
+        "whtKey": "none",
+        "rounding": "satang"
+      },
+      "expected": {
+        "baseMinor": "1000000",
+        "vatMinor": "70000",
+        "invoiceTotalMinor": "1070000",
+        "whtMinor": "0",
+        "netPayableMinor": "1070000"
+      },
+      "derivation": [
+        "WHT 0% -> WHT = 0.00; Net payable = invoice total = 10,700.00"
+      ]
+    },
+    {
+      "id": "TH-ODD-INCL-CONSERVATION",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "th-2026-rd807",
+      "sourceRefs": [
+        "RD-6043",
+        "RD-6044"
+      ],
+      "input": {
+        "amount": "12345.67",
+        "inputMode": "incl",
+        "vatEnabled": true,
+        "whtKey": "rent",
+        "rounding": "satang"
+      },
+      "expected": {
+        "baseMinor": "1153801",
+        "vatMinor": "80766",
+        "invoiceTotalMinor": "1234567",
+        "whtMinor": "57690",
+        "netPayableMinor": "1176877"
+      },
+      "derivation": [
+        "1234567 * 100 / 107 = 1153800.9345... -> HALF_UP = 1153801 satang",
+        "VAT = 1234567 - 1153801 = 80766 satang (base + vat === gross)",
+        "WHT 5% = round_half_up(1153801 * 5 / 100) = 57690 satang; Net = 1234567 - 57690 = 1176877"
+      ]
+    },
+    {
+      "id": "TH-INT-ROUNDING-10055-4",
+      "kind": "boundary",
+      "origin": "historical-regression",
+      "ruleVersion": "th-2026-rd807",
+      "sourceRefs": [
+        "th-vat-wht/tools/verify.mjs"
+      ],
+      "input": {
+        "amount": "10055.40",
+        "inputMode": "excl",
+        "vatEnabled": true,
+        "whtKey": "services",
+        "rounding": "int"
+      },
+      "expected": {
+        "baseMinor": "1005500",
+        "vatMinor": "70400",
+        "invoiceTotalMinor": "1075900",
+        "whtMinor": "30200",
+        "netPayableMinor": "1045700",
+        "differenceMinor": "40160"
+      },
+      "derivation": [
+        "Whole-Baht target = round_half_up(10055.40) = 10055 THB",
+        "VAT = round_half_up(10055 * 7 / 100) = 704 THB; WHT = round_half_up(10055 * 3 / 100) = 302 THB",
+        "Net payable = 10055 + 704 - 302 = 10457 THB; difference vs 10055.40 = +401.60 THB"
+      ]
+    },
+    {
+      "id": "TH-NET-GAP-008-SATANG",
+      "kind": "historical",
+      "origin": "historical-regression",
+      "ruleVersion": "th-2026-rd807",
+      "sourceRefs": [
+        "th-vat-wht/docs/HANDOFF.md",
+        "th-vat-wht/tools/regression.test.mjs"
+      ],
+      "input": {
+        "amount": "0.08",
+        "inputMode": "net",
+        "vatEnabled": true,
+        "whtKey": "services",
+        "rounding": "satang"
+      },
+      "expected": {
+        "baseMinor": "8",
+        "vatMinor": "1",
+        "whtMinor": "0",
+        "netPayableMinor": "9",
+        "differenceMinor": "1"
+      },
+      "derivation": [
+        "f(7) = 7 + round(0.49) - round(0.21) = 7 (diff -1 satang)",
+        "f(8) = 8 + round(0.56) - round(0.24) = 9 (diff +1 satang)",
+        "Tie broken upward (nearest-prefer-above) -> base 8 satang, net 9 satang (+0.01)"
+      ]
+    },
+    {
+      "id": "TH-NET-TIE-022-SATANG",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "th-2026-rd807",
+      "sourceRefs": [
+        "RD-6043",
+        "RD-6044"
+      ],
+      "input": {
+        "amount": "0.22",
+        "inputMode": "net",
+        "vatEnabled": true,
+        "whtKey": "services",
+        "rounding": "satang"
+      },
+      "expected": {
+        "baseMinor": "22",
+        "vatMinor": "2",
+        "whtMinor": "1",
+        "netPayableMinor": "23",
+        "differenceMinor": "1"
+      },
+      "derivation": [
+        "f(21) = 21 + round(1.47) - round(0.63) = 21 (diff -1 satang)",
+        "f(22) = 22 + round(1.54) - round(0.66) = 23 (diff +1 satang)",
+        "Consistent nearest-prefer-above tie-break fixes legacy center-rounding inconsistency -> base 22, net 23 (+0.01)"
+      ]
+    },
+    {
+      "id": "TH-ZERO-BOUNDARY",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "th-2026-rd807",
+      "sourceRefs": [
+        "RD-6043"
+      ],
+      "input": {
+        "amount": "0.00",
+        "inputMode": "excl",
+        "vatEnabled": true,
+        "whtKey": "services",
+        "rounding": "satang"
+      },
+      "expected": {
+        "baseMinor": "0",
+        "vatMinor": "0",
+        "invoiceTotalMinor": "0",
+        "whtMinor": "0",
+        "netPayableMinor": "0",
+        "differenceMinor": "0"
+      },
+      "derivation": [
+        "Zero base yields zero VAT, zero WHT, and zero net payable"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "TH-AMOUNT-001: Non-negative THB up to 100,000,000.00 with 2-decimal satang precision and strict grouping",
+      "digits": 2,
+      "decimal": ".",
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "10000000000",
+      "grouped": [
+        "10,000.00",
+        1000000
+      ],
+      "extra": [
+        [
+          "1,23",
+          null
+        ],
+        [
+          "１００００",
+          1000000
+        ],
+        [
+          "-50.00",
+          null
+        ],
+        [
+          "100000000.00",
+          10000000000
+        ],
+        [
+          "100000000.01",
+          null
+        ],
+        [
+          "100.555",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "amountField": {
+        "basis": "TH-FIELD-001: Invalid THB input retracts net payable and recovers cleanly",
+        "field": "amount",
+        "outputId": "netPayableMinor",
+        "valid": [
+          "10000.00",
+          1040000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "100.555",
+            null
+          ],
+          [
+            "1,2,3",
+            null
+          ],
+          [
+            "100000000.01",
+            null
+          ],
+          [
+            "0.00",
+            0
+          ],
+          [
+            "10,000.00",
+            1040000
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "netDiscreteGapBoundary": {
+        "basis": "TH-NET-GAP-008: Discrete 2-satang jump from 0.07 -> 0.07 to 0.08 -> 0.09 (skipping 0.08)",
+        "field": "amount",
+        "outputId": "netPayableMinor",
+        "before": [
+          {
+            "inputMode": "net",
+            "amount": "0.07"
+          },
+          7
+        ],
+        "at": [
+          {
+            "inputMode": "net",
+            "amount": "0.08"
+          },
+          9
+        ],
+        "after": [
+          {
+            "inputMode": "net",
+            "amount": "0.09"
+          },
+          9
+        ]
+      }
+    },
+    "inverses": {
+      "targetNetWholeBahtInverse": {
+        "basis": "TH-INVERSE-001: Target net whole-Baht inverse solver (7% VAT, 3% WHT) with consistent upward tie-break",
+        "targetField": "amount",
+        "solvedOutputId": "baseUnits",
+        "forwardField": "amount",
+        "forwardOutputId": "netPayableUnits",
+        "basePatch": {
+          "inputMode": "net",
+          "vatEnabled": true,
+          "whtKey": "services",
+          "rounding": "int"
+        },
+        "forwardPatch": {
+          "inputMode": "excl",
+          "vatEnabled": true,
+          "whtKey": "services",
+          "rounding": "int"
+        },
+        "min": 0,
+        "max": 100000000,
+        "unit": 1,
+        "extreme": 100000050,
+        "tolerance": 1,
+        "extra": [
+          8,
+          22,
+          10000,
+          10400
+        ],
+        "answers": {
+          "0": 0,
+          "8": 8,
+          "22": 22,
+          "10000": 9615,
+          "10400": 10000,
+          "99999999": 96153845,
+          "100000000": 96153846,
+          "100000001": null,
+          "100000050": null
+        }
+      }
+    }
+  }
+}

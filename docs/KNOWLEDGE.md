@@ -40,3 +40,7 @@
 （目前無）
 
 - 2026-12-28 · 泰國 VAT／WHT 淨額反推改用整數最小貨幣單位並查找鄰近解。7% 與 3% 設定下 0.08 無精確解，顯示實收 0.09 與 +0.01 尾差。另測 10000。 法規複查日依適用地區日曆判定，與法定失效日分開。
+- 2027-01-01 · A 軌 `calculator-kit` v1.1.0 同位取代完成（`v002 · Beta`）：核心公式改由 `tools/calculator-kit/descriptor.json` 編譯之 `calc-kit.js`＋`calc-descriptor.js` 驅動。
+  - **踩坑／修正**：舊版 `net` 反推以 `Math.round(target * 100 / (100 + v - w))` 作起點，遇到 `±1` 平手時會隨機偏上或偏下（如 `0.08 → 0.09` 偏上，但 `0.22 → 0.21`、`10000 rent → 9999.99` 偏下）；改用 `solve.monotoneLinear`（`nearest-prefer-above`）統一取最小誤差且平手優先 `>= target`（2,512 組三方對拍修正 33 處、0 退步）。
+  - **法規複核**：查證 Royal Decree No. 807（2026-08-23 刊登 Royal Gazette）延長 7% VAT 至 `2027-09-30`，對齊 `docs/LAW-SPEC.md` 設 `reviewDue: 2027-09-01` 並同步泰文說明至 `30 กันยายน 2570`。
+  - **儲存與封存踩坑**：`tools/history.mjs` 的 `fixedHTML` 嚴格檢查只允許 `localStorage.getItem/setItem/removeItem(` 呼叫，`stability-lint --strict` 又要求每處寫入都在 `try/catch` 內；因此在 `app.js` 傳給 `loadStateWithMigration` 的 adapter 需逐一用 `try/catch` 包住這三個方法且絕不傳入裸 `localStorage`。

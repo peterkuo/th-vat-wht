@@ -5,7 +5,27 @@
 - **Slug / 目標 Repo**：`th-vat-wht` / `peterkuo/th-vat-wht`
 - **地區分類**：**(A) 類硬法規／硬格式地區限定 App**，ISO 3166-1 alpha-2 地區代碼：**`data-region="TH"`**（Thailand）。
 - **語系政策**：產品內文 UI 支援 `th` + `en`（首選語系不支援時自動回退 `en`）；`tools/directory-names.json` 已填齊全部 18 語系簡短名稱並註明適用泰國（TH）。
-- **目前版本**：`v001 · Beta`（`version.js` 為 `v001`，頁首純文字低調顯示 `v001 · Beta by TaiOne`）。
+- **目前版本**：`v002 · Beta`（`version.js` 為 `v002`，頁首純文字低調顯示 `v002 · Beta by TaiOne`）。
+
+## 2027-01-01 · v002 Beta · A 軌 `calculator-kit` 同位取代完成
+
+- **核心換代**：完成 12 步同位取代 SOP，保留既有 repo / Pages 網址 / PWA 識別（`scope: "./"`、`start_url: "./"`），以 `calculator-kit` v1.1.0 單一引擎取代舊公式實作：
+  - 新增：`tools/calculator-kit/descriptor.json`、`tools/oracles/index.json`（12 筆獨立手算 Oracle）、編譯產物 `calc-kit.js`、`calc-descriptor.js`、`tools/calculator-kit/calculator-kit.lock.json`、`tools/calculator-kit/calc-kit.css`、`tools/calculator-kit/runtime/*.mjs`、`tools/batch-profile.json`、`tools/batch-probes.mjs`。
+  - 薄殼 `calc.js` 委派 `CalculatorKit.createCalculatorEngine(CalculatorDescriptor)` 並保留全數既有匯出（`LAW_META`、`needsLawReview`、`VAT_RATE`、`WHT_RATES`、`INPUT_MODES`、`ROUNDING_MODES`、`MAX_AMOUNT`、`roundAmount`、`normalizeConfig`、`calculateInvoice`）。
+  - `index.html`、`sw.js`、`offline.html` 納入 `calc-kit.js` 與 `calc-descriptor.js`，並驗證 `history.mjs` `fixedHTML` 隔離（`v002`，293,519 bytes）通過。
+- **Parity Matrix（零功能閹割）**：
+  - `preserved`：Excl./Incl./Target Net 三模式、VAT 7% / Non-VAT 切換、5 種 WHT 稅率（3%/5%/2%/1%/0% 一律按未稅基數）、Satang 兩位小數／整數泰銖切換、`±1k` 步進與 4 顆快捷鍵、SVG 比例條、複製摘要、Reset+Undo、「？」彈窗（`#language`/`#share`/`#rounding`/`#versions`/`#offline`/`#moreApps`/`#feedback`）。
+  - `corrected`：`net` 反推在 `±1` 最小單位平手時，舊版受 `center` 捨入影響不一致（`0.08 -> 0.09` 偏上，但 `0.22 -> 0.21`、`10000 rent -> 9999.99` 偏下）；新引擎採 `solve.monotoneLinear`（`nearest-prefer-above`）統一取最小誤差且平手朝 `>= target` 取解，在精確解平台（如 `12345.67`、`25000 rent int`）則取最小達標基數。
+  - `improved`：對齊 R0-VERIFIED `docs/LAW-SPEC.md` 與已查證之 Royal Decree No. 807（7% VAT 延長至 `2027-09-30`，`reviewDue: 2027-09-01`；泰文規則與雙語免責同步更新為 `2569–2570` / `30 กันยายน 2570` / `2026–2027`）。
+  - `preserved / improved`：`th-vat-wht.state.v1` 無損遷移至 `th-vat-wht.state.v2`，寫入時同步維持 `state.v1` 無損投影以支援雙向回退，且僅使用 `localStorage.getItem/setItem/removeItem` 符合封存隔離。
+- **全套驗證結果**：
+  - `check-law-spec.mjs th-vat-wht --require-r0-verified`：PASS（`R0-VERIFIED`）。
+  - 三方對拍（舊引擎 × 新引擎 × 獨立 BigInt Oracle）：**2,512 組**（`oracleVerifiedCount: 2512`、`matched: 2479`、`legacyBugsFixed: 33`、`regressions: 0`、`bothWrong: 0`、`unresolved: 0`、**7,536 次守恆不變量檢查 0 失敗**）。
+  - 14 類強制突變測試：**14 / 14 攔截成功**；雙向遷移回退演練（`v1 → v2 → 編輯 → 回退 v1 → 編輯 → 再升 v2`）與毀損 `v2` 保留測試：PASS。
+  - `node --test tools/verify.mjs tools/regression.test.mjs`：**21 / 21 PASS**。
+  - `verify-calc-app.mjs th-vat-wht --require-law-spec --smoke`：PASS（`oracleCount: 12`、`r230Checks: 4`、`stability-lint --strict` 0 error / 0 warn、`stability-smoke` 8/8 gates）。
+  - Headless Chromium（R221）雙端截圖與實測：`1280×800` 雙欄一屏（`1280×800`，`headerH=44px`）、`390×844` 無溢位（`headerH=44px`，全按鈕 ≥44px）、`file://offline.html` 正常、`#lawWarning` 於 `2027-01-01` 隱藏、`net 0.08` 顯示 `฿0.09`（`+฿0.01`）、即時 `v1 -> v2` 遷移通過、0 console/page errors；自評評審團 2.1 **94 / 100**（0 P0/P1，R105/R110/R099/R053/R203 全過；既有 P2：手機 `0% No WHT` 鈕底部 `907px` 需微幅下捲）。
+- **發布狀態**：`v002` 已推送 `origin/main` 並透過 `publish-app.mjs th-vat-wht --sync --queue` 投遞 `directory-queue`。
 
 ## 預覽編號與離線單檔
 - 執行 `node tools/icons.mjs` 產生圖示、`node tools/prepare-preview.mjs` 確認 `v001` 並產出零 CDN 單檔 `offline.html`。
