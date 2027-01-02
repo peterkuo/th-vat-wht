@@ -662,3 +662,6 @@ output, .num { overflow-wrap: anywhere }
   main > section.card:last-of-type { grid-column: 2; grid-row: 3 / span 2 }
   #lawWarning[hidden] ~ section.card:last-of-type { grid-row: 2 / span 2 }
 }
+
+.share-result-bar { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.share-result-bar button { min-height: 44px; padding: .45rem .9rem; }
